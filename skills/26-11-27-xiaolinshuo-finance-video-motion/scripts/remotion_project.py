@@ -5,14 +5,34 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from urllib.request import urlretrieve
+from zipfile import ZipFile
 
 SKILL = Path(__file__).resolve().parents[1]
 COMMIT = "36b89c3cc4cfa3cabc96be4ec30685f731d2dc74"
 VERSION = "4.0.242"
+UPSTREAM_NAME = "xiaolin-explainer-packaging"
+ARCHIVE = f"https://codeload.github.com/howoneai/{UPSTREAM_NAME}/zip/{COMMIT}"
+
+
+def prepare_pinned(project, work):
+    archive = work / "upstream.zip"
+    folder = f"{UPSTREAM_NAME}-{COMMIT}"
+    print("Downloading pinned upstream source:", COMMIT, flush=True)
+    urlretrieve(ARCHIVE, archive)
+    with ZipFile(archive) as upstream:
+        for entry in upstream.infolist():
+            parts = entry.filename.split("/")
+            if parts[0] != folder or ".." in parts or ":" in entry.filename or "\\" in entry.filename:
+                raise SystemExit("Unexpected path in the upstream archive.")
+        upstream.extractall(work)
+    prepare(work / folder, project)
 
 
 def prepare(upstream, project):
-    engine = upstream / "xiaolin-explainer-packaging" / "templates" / "engine"
+    source = upstream / UPSTREAM_NAME
+    engine = source / "templates" / "engine"
     if not (engine / "src" / "index.ts").is_file():
         raise SystemExit("Point --upstream to the extracted upstream repository root.")
     revision = upstream.name.endswith("-" + COMMIT)
@@ -25,6 +45,8 @@ def prepare(upstream, project):
         raise SystemExit("Project must be a new directory: " + str(project))
     shutil.copytree(engine, project, ignore=shutil.ignore_patterns("node_modules", "package-lock.json"))
     shutil.copy2(upstream / "LICENSE", project / "UPSTREAM-LICENSE")
+    shutil.copytree(source / "references", project / "upstream-references")
+    shutil.copytree(source / "templates", project / "upstream-examples", ignore=shutil.ignore_patterns("engine"))
     for file in (SKILL / "templates").iterdir():
         shutil.copy2(file, project / file.name)
     shutil.copy2(SKILL / "scripts" / "render-remotion.mjs", project)
@@ -64,7 +86,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("prepare")
-    init.add_argument("--upstream", type=Path, required=True)
+    init.add_argument("--upstream", type=Path, help="Existing checkout or extracted pinned archive")
     init.add_argument("--project", type=Path, required=True)
     clip = sub.add_parser("render")
     clip.add_argument("--project", type=Path, required=True)
@@ -72,6 +94,13 @@ if __name__ == "__main__":
     clip.add_argument("--browser", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.upstream.resolve(), args.project.resolve())
+        project = args.project.resolve()
+        if project.exists() or not project.parent.is_dir():
+            raise SystemExit("Choose a new project directory inside an existing parent.")
+        if args.upstream:
+            prepare(args.upstream.resolve(), project)
+        else:
+            with TemporaryDirectory(prefix="remotion-upstream-", dir=project.parent) as work:
+                prepare_pinned(project, Path(work))
     else:
         render(args.project.resolve(), args.output, args.browser)

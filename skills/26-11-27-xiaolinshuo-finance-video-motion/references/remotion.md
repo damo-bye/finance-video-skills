@@ -2,15 +2,17 @@
 
 使用 howoneai 的 MIT 许可上游引擎，通过套件内脚本接入。上游固定在提交 `36b89c3cc4cfa3cabc96be4ec30685f731d2dc74`。项目在准备时保留上游许可。 [上游源码与许可](https://github.com/howoneai/xiaolin-explainer-packaging/tree/36b89c3cc4cfa3cabc96be4ec30685f731d2dc74)
 
-准备 Python 3、Node.js / npm、可写工程目录和 Chrome 或 Remotion 自带浏览器。首次安装依赖需要联网。验收 MP4 时使用 FFmpeg 和 ffprobe。将固定版本压缩包解到独立目录，保留压缩包给出的目录名，或用 Git 精确检出同一提交。 [固定版本 ZIP](https://github.com/howoneai/xiaolin-explainer-packaging/archive/36b89c3cc4cfa3cabc96be4ec30685f731d2dc74.zip)
+准备 Python 3、Node.js / npm、可写工程目录和 Chrome 或 Remotion 自带浏览器。首次获取引擎和安装依赖需要联网。验收 MP4 时使用 FFmpeg 和 ffprobe。
 
-从已安装的 Skill 目录执行，替换上游路径。PowerShell 可用 `npm.cmd`。
+从已安装的 Skill 目录执行。PowerShell 可用 `npm.cmd`。
 
 ```text
-python scripts/remotion_project.py prepare --upstream /path/to/extracted-repository --project ./motion-project
+python scripts/remotion_project.py prepare --project ./motion-project
 npm --prefix ./motion-project install
 python scripts/remotion_project.py render --project ./motion-project --output ./motion.mp4
 ```
+
+准备脚本会拉取固定提交。已有该提交的检出目录或解压目录时，加 `--upstream <目录>` 可重复使用本机副本。工程内的 `upstream-references/` 包含上游风格、版式、画法、分镜 API 和素材说明。`upstream-examples/` 包含版式画册、跨题材主题示例、道具画风配置及素材。需要复现上游完整演示，例如带占位口播、配乐和音效的流程，先按上游入口准备媒体，再用它的渲染和混音命令。 [固定版本 ZIP](https://github.com/howoneai/xiaolin-explainer-packaging/archive/36b89c3cc4cfa3cabc96be4ec30685f731d2dc74.zip) · [上游完整用法](https://github.com/howoneai/xiaolin-explainer-packaging/tree/36b89c3cc4cfa3cabc96be4ec30685f731d2dc74#不用-agent直接用引擎)
 
 系统已有 Chrome 时可用 `--browser <chrome-executable>`。渲染目录需要允许启动浏览器子进程。脚本按上游主合成输出 1920×1080、24 fps、H.264 无声视频，适合送入剪辑时间线。带声版本需要有授权的人声或配乐并在剪辑端合成。遇到其它画幅、透明通道等需求，先确认目标格式。
 

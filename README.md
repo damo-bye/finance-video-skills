@@ -23,6 +23,8 @@
 | ![图表逐步揭示动画](skills/26-11-27-xiaolinshuo-finance-video-motion/assets/chart-reveal.gif) | ![运营标题封面对照](skills/26-11-27-xiaolinshuo-finance-video-publishing/assets/title-cover-comparison.png) |
 | [动效案例与样例](skills/26-11-27-xiaolinshuo-finance-video-motion/references/samples.md) | [运营案例与样例](skills/26-11-27-xiaolinshuo-finance-video-publishing/references/samples.md) |
 
+动效页包含上游的七套主题、二十种道具画风、主版式与扩展版式，以及卡片墙、航线和网页证据的动效预览。 [浏览动效风格画册](skills/26-11-27-xiaolinshuo-finance-video-motion/README.md)
+
 ## 安装
 
 1. 下载或克隆本仓库。
